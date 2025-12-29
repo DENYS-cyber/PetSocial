@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}404 - Сторінку не знайдено{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+        <div class="col-lg-6 text-center">
+            <div class="error-container mb-5">
+                <h1 class="display-1 fw-900 text-warning opacity-25 mb-0" style="font-size: 10rem;">404</h1>
+                <div class="mt-n5 position-relative">
+                    <i class="fas fa-paw fa-6x text-dark mb-4 animate-bounce"></i>
+                    <h2 class="display-4 fw-bold">Ой-ой! Сторінка втекла!</h2>
+                </div>
+            </div>
+            
+            <p class="lead text-muted mb-5">
+                Схоже, цей шлях веде в нікуди. Можливо, посилання було видалене, <br>
+                або ви ввели невірну адресу в браузері.
+            </p>
+
+            <div class="bg-white p-4 rounded-4 shadow-sm d-inline-flex align-items-center gap-4 mb-5">
+                <a href="{{ url_for('index') }}" class="btn btn-dark btn-lg rounded-pill px-5 fw-bold">
+                    <i class="fas fa-home me-2"></i>Додому
+                </a>
+                <a href="{{ url_for('users') }}" class="btn btn-outline-warning btn-lg rounded-pill px-4 fw-bold">
+                    До друзів
+                </a>
+            </div>
+
+            <div class="mt-4">
+                <p class="text-muted small">Якщо ви вважаєте, що це технічна помилка, напишіть нам: <strong>support@petsocial.ua</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

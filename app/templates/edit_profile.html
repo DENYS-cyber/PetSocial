@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Редагування профілю{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden">
+                <div class="bg-dark p-4 text-white d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 class="fw-800 mb-0">Налаштування профілю</h2>
+                        <p class="mb-0 opacity-75">Оновіть інформацію про вашого улюбленця</p>
+                    </div>
+                    <i class="fas fa-user-edit fa-3x opacity-50"></i>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row g-4">
+                            <div class="col-md-4 text-center border-end">
+                                <div class="position-relative d-inline-block mb-3">
+                                    <img src="{{ url_for('static', filename='avatars/' + current_user.avatar) }}" 
+                                         class="rounded-circle border border-5 border-light shadow" 
+                                         style="width: 150px; height: 150px; object-fit: cover;">
+                                </div>
+                                <div class="mb-3 text-start">
+                                    {{ form.avatar.label(class="form-label fw-bold small text-uppercase") }}
+                                    {{ form.avatar(class="form-control form-control-sm") }}
+                                </div>
+                                <div class="alert alert-info py-2 small border-0">
+                                    <i class="fas fa-info-circle me-1"></i> Найкраще підходять квадратні фото
+                                </div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="col-md-6 mb-4">
+                                        {{ form.pet_name.label(class="form-label fw-bold") }}
+                                        {{ form.pet_name(class="form-control rounded-3") }}
+                                    </div>
+                                    <div class="col-md-6 mb-4">
+                                        {{ form.location.label(class="form-label fw-bold") }}
+                                        {{ form.location(class="form-control rounded-3", placeholder="Київ, Україна") }}
+                                    </div>
+                                    <div class="col-12 mb-4">
+                                        {{ form.birthday.label(class="form-label fw-bold") }}
+                                        {{ form.birthday(class="form-control rounded-3", type="date") }}
+                                    </div>
+                                    <div class="col-12 mb-4">
+                                        {{ form.bio.label(class="form-label fw-bold") }}
+                                        {{ form.bio(class="form-control rounded-3", rows="4", placeholder="Розкажіть щось цікаве...") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="{{ url_for('profile', user_id=current_user.id) }}" class="btn btn-light rounded-pill px-4">Скасувати</a>
+                            {{ form.submit(class="btn btn-warning rounded-pill px-5 fw-bold shadow") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

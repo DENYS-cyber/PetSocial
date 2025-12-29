@@ -1,0 +1,290 @@
+/* --- Глобальні налаштування та змінні --- */
+:root {
+    --main-yellow: #ffc107;
+    --dark-yellow: #e6af06;
+    --soft-bg: #fdfbf7;
+    --dark-text: #2d3436;
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+    --shadow-lg: 0 15px 35px rgba(255, 193, 7, 0.15);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background-color: var(--soft-bg);
+    color: var(--dark-text);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+}
+
+/* --- Анімації --- */
+@keyframes bouncePaw {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-10px) rotate(10deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-bounce {
+    animation: bouncePaw 2s infinite ease-in-out;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+/* --- Навігація (Navbar) --- */
+.navbar {
+    backdrop-filter: blur(10px);
+    background-color: rgba(33, 37, 41, 0.95) !important;
+    border-bottom: 3px solid var(--main-yellow);
+    padding: 1rem 0;
+}
+
+.navbar-brand span {
+    letter-spacing: 2px;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 700;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nav-link::after {
+    content: '🐾';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    transition: var(--transition);
+    font-size: 0.8rem;
+}
+
+.nav-link:hover::after {
+    transform: translateX(-50%) scale(1);
+}
+
+/* --- Картки (Cards) --- */
+.pet-card {
+    background: white;
+    border: none !important;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border-bottom: 4px solid transparent;
+}
+
+.pet-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+    border-bottom: 4px solid var(--main-yellow);
+}
+
+.post-card {
+    border-left: 5px solid var(--main-yellow) !important;
+    background: white;
+}
+
+/* --- Кнопки --- */
+.btn-warning {
+    background: linear-gradient(45deg, var(--main-yellow), #ffdb6e) !important;
+    border: none !important;
+    color: #000 !important;
+    transition: var(--transition);
+}
+
+.btn-warning:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+}
+
+.btn-dark {
+    border-radius: 50px !important;
+    background: #212529 !important;
+}
+
+/* --- Форми --- */
+.form-control {
+    background-color: #f8f9fa;
+    border: 2px solid transparent;
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    background-color: #fff;
+    border-color: var(--main-yellow);
+    box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.15);
+}
+
+/* --- Ефекти для профілю --- */
+.profile-cover {
+    background-image: url('https://www.transparenttextures.com/patterns/cubes.png'), 
+                      linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+    position: relative;
+}
+
+.profile-cover::before {
+    content: '🐾🐾🐾';
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 2rem;
+    opacity: 0.1;
+    color: white;
+}
+
+/* --- AI Блок --- */
+#ai-thoughts {
+    font-style: italic;
+    transition: var(--transition);
+}
+
+.shadow-inner {
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+
+/* --- Покращення для 404 --- */
+.display-1 {
+    font-weight: 900;
+    text-shadow: 4px 4px 0px rgba(255, 193, 7, 0.2);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.3); }
+    50% { transform: scale(1); }
+    75% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+#flash-container .alert {
+    transition: opacity 0.5s ease;
+    min-width: 250px;
+}
+
+/* Ультимативне виправлення для сторінки Home */
+
+/* 1. Піднімаємо Навбар над усім, що є на сторінці */
+.navbar {
+    z-index: 9999 !important;
+    position: relative;
+}
+
+/* 2. Контейнер, де лежить випадаюче меню, теж має бути високим */
+.nav-item.dropdown {
+    z-index: 10000 !important;
+}
+
+/* 3. Саме випадаюче меню: додаємо силу шарів та апаратне прискорення */
+/* Робимо AI-перекладач статичним та опускаємо нижче */
+.sticky-top {
+    position: static !important; /* Прибираємо плавання за екраном */
+    margin-top: 40px !important; /* Опускаємо блок нижче відносно шапки */
+    z-index: 1 !important;        /* Мінімальний пріоритет шару */
+}
+
+/* Гарантуємо, що Навбар та його меню завжди будуть зверху */
+.navbar {
+    z-index: 9999 !important;
+    position: sticky;
+    top: 0;
+}
+
+.dropdown-menu {
+    z-index: 10000 !important;
+}
+
+/* 4. Знижуємо пріоритет AI-перекладача, щоб він "знав своє місце" */
+.sticky-top {
+    z-index: 1 !important; /* Мінімальний шар для липкого блоку */
+}
+
+/* 5. Додатковий захист для карток на головній */
+.card {
+    z-index: 0;
+}
+
+/* Нові стилі для профілю */
+.profile-cover-enhanced {
+    height: 220px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Сучасний фіолетово-синій градієнт */
+    position: relative;
+    overflow: hidden;
+}
+
+.paw-pattern {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0.1;
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20c2 0 4-2 4-4s-2-4-4-4-4 2-4 4 2 4 4 4zm8-8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-16 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z' fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.profile-header-content {
+    margin-top: -60px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.avatar-container {
+    position: relative;
+    display: inline-block;
+}
+
+.online-status {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    width: 20px;
+    height: 20px;
+    background: #2ecc71;
+    border: 4px solid white;
+    border-radius: 50%;
+}
+
+.bg-warning-soft { background-color: rgba(255, 193, 7, 0.1); }
+
+.post-entry {
+    transition: transform 0.2s;
+    border-left: 4px solid transparent;
+}
+
+.post-entry:hover {
+    transform: translateX(5px);
+    border-left-color: var(--main-yellow);
+}
+
+.fw-900 { font-weight: 900; }
+
+.comments-section {
+    max-height: 400px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.hover-bg-light:hover {
+    background-color: #f8f9fa;
+    transition: 0.2s;
+}
+
+.rounded-pill-start {
+    border-top-left-radius: 50px !important;
+    border-bottom-left-radius: 50px !important;
+    padding-left: 15px !important;
+}
+
+.rounded-pill-end {
+    border-top-right-radius: 50px !important;
+    border-bottom-right-radius: 50px !important;
+}

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Стрічка новин{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="bg-warning py-4 text-center">
+                    <i class="fas fa-bone fa-3x text-white"></i>
+                </div>
+                <div class="card-body text-center pt-0" style="margin-top: -30px;">
+                    {% if current_user.is_authenticated %}
+                    <img src="{{ url_for('static', filename='avatars/' + (current_user.avatar if current_user.avatar else 'default_pet.png')) }}" class="rounded-circle border border-4 border-white shadow-sm mb-3" width="80" height="80" style="object-fit: cover;">
+                        <h5 class="fw-bold mb-0">{{ current_user.pet_name }}</h5>
+                        <p class="text-muted small">@{{ current_user.username }}</p>
+                        <hr>
+                        <div class="row text-center g-0 bg-light rounded-3 py-2 border shadow-sm">
+                            <div class="col-4 border-end">
+                                <h6 class="fw-bold mb-0 text-primary" style="font-size: 0.9rem;">{{ current_user.get_mutual_friends_count() }}</h6>
+                                <small class="text-muted" style="font-size: 0.65rem;">Друзі</small>
+                            </div>
+                            <div class="col-4 border-end">
+                                <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.9rem;">{{ current_user.followed.count() }}</h6>
+                                <small class="text-muted" style="font-size: 0.65rem;">Стежить</small>
+                            </div>
+                            <div class="col-4">
+                                <h6 class="fw-bold mb-0 text-warning" style="font-size: 0.9rem;">{{ current_user.posts.count() }}</h6>
+                                <small class="text-muted" style="font-size: 0.65rem;">Пости</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="py-5">
+                            <p class="fw-bold">Приєднуйся до зграї!</p>
+                            <a href="{{ url_for('register') }}" class="btn btn-sm btn-outline-warning rounded-pill">Реєстрація</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="fw-bold mb-3"><i class="fas fa-fire text-danger me-2"></i>Популярні теми</h6>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-dark">#кращіласощі</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-dark">#прогулянкавпарку</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-dark">#новийм'ячик</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            {% if current_user.is_authenticated %}
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <img src="{{ url_for('static', filename='avatars/' + (current_user.avatar if current_user.avatar else 'default_pet.png')) }}" class="rounded-circle me-3" width="45" height="45" style="object-fit: cover;">
+                        <button class="btn btn-light rounded-pill w-100 text-start text-muted px-4 border shadow-sm" data-bs-toggle="modal" data-bs-target="#newPostModal">
+                            Що сьогодні робить {{ current_user.pet_name }}?
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="posts-feed">
+                {% for post in posts.items %}
+                <div class="card border-0 shadow-sm rounded-4 mb-4 post-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <a href="{{ url_for('profile', user_id=post.author.id) }}">
+                                <img src="{{ url_for('static', filename='avatars/' + (post.author.avatar if post.author.avatar else 'default_pet.png')) }}" class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;">
+                            </a>
+                            <div>
+                                <h6 class="fw-bold mb-0">{{ post.author.pet_name }}</h6>
+                                <small class="text-muted">{{ post.timestamp.strftime('%d.%m.%Y %H:%M') }}</small>
+                            </div>
+                        </div>
+                        <p class="card-text fs-5 lh-base">{{ post.body }}</p>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent border-0 px-4 pb-3">
+                        <div class="d-flex justify-content-between mb-3">
+                            <button class="btn btn-light btn-sm rounded-pill px-3 like-btn" data-post-id="{{ post.id }}" onclick="handleLike(this)">
+                                <i class="far fa-heart me-1"></i> Лайк
+                            </button>
+                            <button class="btn btn-light btn-sm rounded-pill px-3">
+                                <i class="far fa-comment me-1"></i> Комент
+                            </button>
+                            <button class="btn btn-light btn-sm rounded-pill px-3"><i class="fas fa-share me-1"></i></button>
+                        </div>
+
+                        <div class="border-top pt-3">
+                            {% for comment in post.comments if not comment.parent_id %}
+                            <div class="main-comment mb-3">
+                                <div class="d-flex mb-2 align-items-start animate-fade-in">
+                                    <img src="{{ url_for('static', filename='avatars/' + (comment.author.avatar if comment.author.avatar else 'default_pet.png')) }}" 
+                                         class="rounded-circle me-2 shadow-sm" width="30" height="30" style="object-fit: cover;">
+                                    <div class="bg-light p-2 px-3 rounded-4 flex-grow-1 shadow-sm border-0">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <strong class="small">{{ comment.author.pet_name }}</strong>
+                                            <small class="text-muted" style="font-size: 0.65rem;">{{ comment.timestamp.strftime('%H:%M') }}</small>
+                                        </div>
+                                        <p class="mb-1 small">{{ comment.body }}</p>
+                                        <button class="btn btn-sm btn-link text-warning p-0 text-decoration-none fw-bold shadow-none" style="font-size: 0.7rem;" onclick="toggleReplyForm('{{ comment.id }}')">Відповісти</button>
+                                    </div>
+                                </div>
+
+                                <div class="ms-5 border-start ps-3 mb-2">
+                                    {% for reply in comment.replies %}
+                                    <div class="d-flex mb-2 align-items-start animate-fade-in">
+                                        <img src="{{ url_for('static', filename='avatars/' + (reply.author.avatar if reply.author.avatar else 'default_pet.png')) }}" 
+                                             class="rounded-circle me-2 shadow-sm" width="24" height="24" style="object-fit: cover;">
+                                        <div class="bg-white p-2 rounded-4 flex-grow-1 border shadow-sm">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <strong style="font-size: 0.7rem;">{{ reply.author.pet_name }}</strong>
+                                                <small class="text-muted" style="font-size: 0.6rem;">{{ reply.timestamp.strftime('%H:%M') }}</small>
+                                            </div>
+                                            <p class="mb-0 small">{{ reply.body }}</p>
+                                            <button class="btn btn-sm btn-link text-warning p-0 text-decoration-none fw-bold shadow-none" style="font-size: 0.65rem;" onclick="toggleReplyForm('{{ reply.id }}', '{{ comment.id }}')">Відповісти</button>
+                                        </div>
+                                    </div>
+                                    <div id="reply-form-{{ reply.id }}" class="mt-2 mb-2 d-none animate-fade-in">
+                                        <form action="{{ url_for('add_comment', post_id=post.id) }}" method="POST">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" name="comment_body" class="form-control rounded-pill-start border-warning shadow-none" placeholder="Відповісти {{ reply.author.pet_name }}..." required>
+                                                <button class="btn btn-warning rounded-pill-end shadow-sm" type="submit"><i class="fas fa-reply"></i></button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    {% endfor %}
+
+                                    <div id="reply-form-{{ comment.id }}" class="mt-2 d-none">
+                                        <form action="{{ url_for('add_comment', post_id=post.id) }}" method="POST">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" name="comment_body" class="form-control rounded-pill-start" placeholder="Ваша відповідь..." required>
+                                                <button class="btn btn-warning rounded-pill-end" type="submit"><i class="fas fa-reply"></i></button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                    
+                            <form action="{{ url_for('add_comment', post_id=post.id) }}" method="POST" class="mt-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="input-group">
+                                    <input type="text" name="comment_body" class="form-control form-control-sm rounded-pill-start border" 
+                                           placeholder="Ваш коментар..." required>
+                                    <button class="btn btn-warning btn-sm rounded-pill-end fw-bold" type="submit">
+                                        <i class="fas fa-paw"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-paw fa-4x text-light mb-3"></i>
+                    <p class="text-muted">Ще немає постів. Будьте першим!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card border-0 shadow rounded-4 overflow-hidden sticky-top" style="top: 90px; background: linear-gradient(135deg, #fff9db 0%, #fff 100%);">
+                <div class="p-3 text-center border-bottom bg-white">
+                    <h6 class="fw-bold mb-0 text-warning"><i class="fas fa-robot me-2"></i>AI ПЕРЕКЛАДАЧ</h6>
+                </div>
+                <div class="card-body text-center py-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" class="mb-3 animate-bounce" width="60">
+                    <p class="small fw-semibold">Хочете дізнатись, що думає ваш улюбленець?</p>
+                    <div class="mb-3">
+                        <textarea id="user-speech" class="form-control form-control-sm border-warning" rows="2" placeholder="Напишіть щось..."></textarea>
+                    </div>
+                    <button onclick="translatePetLanguage(event)" class="btn btn-warning btn-sm w-100 rounded-pill fw-bold shadow-sm">Запитати</button>
+                    <div id="ai-thoughts" class="mt-3 small italic p-2 rounded bg-white shadow-inner" style="min-height: 50px;">
+                        <span class="text-muted">Тут з'явиться відповідь...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="newPostModal" tabindex="-1" aria-labelledby="newPostModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="newPostModalLabel">🐾 Нова публікація</h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('new_post') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ url_for('static', filename='avatars/' + (current_user.avatar if current_user.avatar else 'default_pet.png')) }}" 
+                             class="rounded-circle me-2 border shadow-sm" width="40" height="40" style="object-fit: cover;">
+                        <span class="fw-bold">{{ current_user.pet_name }}</span>
+                    </div>
+                    <textarea name="body" class="form-control border-0 fs-5 p-0 shadow-none" rows="5" 
+                              placeholder="Розкажіть друзям щось цікаве..." style="resize: none;" required></textarea>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-warning px-5 rounded-pill fw-bold shadow-sm">Опублікувати</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

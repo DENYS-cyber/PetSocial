@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Наша велика родина{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="text-center mb-5 mt-3">
+        <h1 class="display-4 fw-800">🐾 Наші пухнасті друзі</h1>
+        <p class="text-muted lead">Приєднуйтесь до спілкування з тисячами улюбленців по всьому світу</p>
+        <div class="d-inline-flex p-1 bg-white shadow-sm rounded-pill">
+            <span class="badge rounded-pill bg-warning text-dark px-3 py-2">Всього: {{ users|length }} героїв</span>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        {% for user in users %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm rounded-4 pet-card text-center p-3">
+                <div class="position-relative d-inline-block mx-auto mt-3">
+                    <img src="{{ url_for('static', filename='avatars/' + (user.avatar if user.avatar else 'default_pet.png')) }}" 
+                    class="rounded-circle border border-4 border-white shadow-sm" 
+                    style="width: 120px; height: 120px; object-fit: cover;">
+                    <span class="position-absolute bottom-0 end-0 p-2 bg-success border border-2 border-white rounded-circle" title="Online"></span>
+                </div>
+                
+                <div class="card-body">
+                    <h5 class="fw-bold mb-1">{{ user.pet_name }}</h5>
+                    <p class="text-muted small mb-3">@{{ user.username }}</p>
+                    
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <span class="badge bg-light text-dark border">{{ user.pet_type|capitalize }}</span>
+                        <span class="badge bg-light text-dark border">
+                            <i class="fas fa-user-friends me-1 text-primary"></i>{{ user.followers.count() }}
+                        </span>
+                    </div>
+
+                    <p class="card-text text-secondary small text-truncate-2 mb-4" style="min-height: 40px;">
+                        {{ user.bio or "Цей пухнастик ще не розповів свою історію..." }}
+                    </p>
+                </div>
+                
+                <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+                    <div class="d-grid gap-2">
+                        {% if current_user.is_authenticated and user != current_user %}
+                            {% if not current_user.is_following(user) %}
+                                <a href="{{ url_for('follow', user_id=user.id) }}" class="btn btn-warning rounded-pill fw-bold shadow-sm">
+                                    <i class="fas fa-user-plus me-2"></i>Стежити
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('unfollow', user_id=user.id) }}" class="btn btn-outline-secondary rounded-pill fw-bold shadow-sm">
+                                    Відписатися
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <a href="{{ url_for('profile', user_id=user.id) }}" class="btn btn-dark rounded-pill fw-bold shadow-sm">
+                            Заглянути в гості
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

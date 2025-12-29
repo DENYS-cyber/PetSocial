@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Реєстрація улюбленця{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="row g-0">
+                <div class="col-md-12 bg-warning p-4 text-center text-white">
+                    <i class="fas fa-id-card fa-3x mb-2"></i>
+                    <h2 class="fw-bold mb-0">Створити анкету</h2>
+                    <p class="mb-0">Станьте частиною нашої великої родини</p>
+                </div>
+                <div class="col-md-12 p-4 p-md-5 bg-white">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        {% for field in form if field.name != 'csrf_token' and field.name != 'submit' %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">
+                                {{ field.label.text }}
+                            </label>
+                            
+                            {{ field(class="form-control form-control-lg border-2", placeholder="Введіть " + field.label.text|lower) }}
+                            
+                            {% if field.name == 'password' %}
+                            <small class="text-muted d-block mt-1">
+                            <i class="fas fa-info-circle me-1"></i> Мінімум 8 символів, велика літера, цифра та спецсимвол.
+                            </small>
+                             {% endif %}
+                            {% if field.errors %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1 animate-fade-in">
+                                        <i class="fas fa-exclamation-circle me-1"></i> {{ error }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                            
+                            {% if field.description %}
+                                <div class="form-text text-muted">{{ field.description }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
+                        <div class="d-grid gap-2 mt-5">
+                            {{ form.submit(class="btn btn-warning btn-lg rounded-pill fw-bold py-3 shadow") }}
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="text-muted">Вже маєте профіль? <a href="{{ url_for('login') }}" class="text-warning fw-bold text-decoration-none">Увійти сюди</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
